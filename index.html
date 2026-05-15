@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cubic-Bezier Vizualizator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#0f172a;color:white;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.wrap{background:#1e293b;padding:20px;border-radius:12px;width:350px}
+h2{text-align:center;color:#10b981;margin-bottom:15px}
+svg{width:100%;background:#0b1120;border-radius:8px;margin-bottom:15px}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+label{font-size:13px;color:#94a3b8}
+input{width:100%;accent-color:#10b981}
+.preview{height:40px;background:#334155;border-radius:8px;margin:10px 0;position:relative}
+.ball{width:30px;height:30px;background:#10b981;border-radius:50%;position:absolute;top:5px;transform:translateX(-15px)}
+.code{background:#0b1120;padding:8px;border-radius:6px;font-family:monospace;font-size:13px;color:#3b82f6;word-break:break-all}
+button{margin-top:10px;width:100%;padding:8px;background:#334155;color:white;border:none;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>📈 Cubic-Bezier Vizualizator</h2>
+  <svg viewBox="0 0 100 100" id="graph">
+    <path d="M0,100 Q50,100 100,0" stroke="#475569" stroke-width="1.5" fill="none"/>
+    <path id="curve" d="M0,100 C33,66 66,33 100,0" stroke="#10b981" stroke-width="2" fill="none"/>
+    <circle id="p1" cx="33" cy="34" r="3" fill="#f59e0b"/>
+    <circle id="p2" cx="66" cy="66" r="3" fill="#f59e0b"/>
+    <line id="l1" x1="0" y1="100" x2="33" y2="34" stroke="#f59e0b" stroke-width="1.5"/>
+    <line id="l2" x1="100" y1="0" x2="66" y2="66" stroke="#f59e0b" stroke-width="1.5"/>
+  </svg>
+  <div class="ctrl">
+    <label>P1 X <input type="range" id="p1x" min="0" max="100" value="33"></label>
+    <label>P1 Y <input type="range" id="p1y" min="0" max="100" value="34"></label>
+    <label>P2 X <input type="range" id="p2x" min="0" max="100" value="66"></label>
+    <label>P2 Y <input type="range" id="p2y" min="0" max="100" value="66"></label>
+  </div>
+  <div class="preview"><div class="ball" id="ball"></div></div>
+  <div class="code" id="css">transition: all 1s cubic-bezier(0.33, 0.66, 0.66, 0.34);</div>
+  <button onclick="replay()">🔄 Animatsiyani Qayta Boshlash</button>
+</div>
+<script>
+const inputs=['p1x','p1y','p2x','p2y'].map(id=>document.getElementById(id));
+const ball=document.getElementById('ball');
+function update(){
+  const v=inputs.map(i=>i.value/100);
+  document.getElementById('p1').setAttribute('cx',v[0]*100);document.getElementById('p1').setAttribute('cy',100-v[1]*100);
+  document.getElementById('p2').setAttribute('cx',v[2]*100);document.getElementById('p2').setAttribute('cy',100-v[3]*100);
+  document.getElementById('l1').setAttribute('x2',v[0]*100);document.getElementById('l1').setAttribute('y2',100-v[1]*100);
+  document.getElementById('l2').setAttribute('x2',v[2]*100);document.getElementById('l2').setAttribute('y2',100-v[3]*100);
+  document.getElementById('curve').setAttribute('d',`M0,100 C${v[0]*100},${100-v[1]*100} ${v[2]*100},${100-v[3]*100} 100,0`);
+  const css=`cubic-bezier(${v.map(n=>n.toFixed(2)).join(', ')})`;
+  document.getElementById('css').textContent=`transition: transform 1s ${css};`;
+  ball.style.transition=`transform 1s ${css}`;
+  ball.style.transform='translateX(0)';
+}
+function replay(){ball.style.transform='translateX(0)';requestAnimationFrame(()=>ball.style.transform='translateX(100px)')}
+inputs.forEach(i=>i.addEventListener('input',update));
+update();replay();
+</script>
+</body>
+</html>
